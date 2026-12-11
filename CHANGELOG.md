@@ -1,5 +1,11 @@
 # Changelog
 
+## 11 Dec 2026: test count confirmed
+
+- Full suite on the laptop after the 10 Dec night changes: **332 passed, 10 skipped, 0 failed** (342 tests). Build
+  environment: 334 passed, 8 skipped. The six tests added that night are all console tests (26 to 32).
+- `TEST_REPORT.md`: the table of what the tests cover is counted again from the test files (it had fallen behind).
+
 ## 10 Dec 2026 (late night): a close button, a dashboard tour, spacing fixes
 
 Asked for on 10 Dec at 21:45: a close button on Getting started, an explanation of each part of the live dashboard on

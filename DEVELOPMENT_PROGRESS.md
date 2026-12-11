@@ -47,7 +47,7 @@ still has to be run on Pavan's Windows laptop. Nothing below is marked done on t
 | 30 | Employee portal | done here | sessions page, sign-out everywhere, admin sign-out | `test_ops_portal.py`, `test_ops_security_p2.py` | laptop phone run |
 | 31 | Three modes | done here | `scripts/replay_lanl.py`, "Score replay" page name | `test_ops_replay.py` (6) | a full replay on the laptop |
 | 32 | Local network deployment | verified on 7 Dec (phone test) | `LAN_GUIDE.md` | - | repeat with the new build |
-| 33 | Automated testing | here on 3.11-3.13; laptop (Windows, 3.14.5) 326 passed, 10 skipped on 10 Dec evening, from `Final_project` | all tests | `TEST_REPORT.md` | none |
+| 33 | Automated testing | 342 tests; laptop (Windows, 3.14.5) 332 passed, 10 skipped on 11 Dec, from `Final_project`; build environment (3.13) 334 passed, 8 skipped | all tests | `TEST_REPORT.md` | none |
 | 34 | Real MongoDB tests | 8 passed on the laptop, 8 Dec | `tests/integration/test_real_mongo.py`, `run_integration_tests.bat` | 8 | none |
 | 35 | End-to-end scenarios | steps 1-8, 12, 13 run on the laptop 9 Dec | `LIVE_DEMO_GUIDE.md` | - | steps 9, 10, 14 |
 | 36 | Performance | measuring script written; not measured | `scripts/measure_performance.py` | `test_ops_tools.py` (smoke test only) | laptop |
