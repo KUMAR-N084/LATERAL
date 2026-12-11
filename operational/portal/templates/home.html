@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Noticeboard · Corvane intranet{% endblock %}
+{% block main %}
+<div class="page">
+  <p class="eyebrow">Noticeboard</p>
+  <h1>Hello, {{ (me.full_name or me.username).split(' ')[0] }}.</h1>
+  <div class="board">
+    {% for title, text in notices %}
+    <article class="notice"><h2>{{ title }}</h2><p>{{ text }}</p></article>
+    {% endfor %}
+  </div>
+  <section class="ledger" aria-labelledby="recent">
+    <div class="ledger-head"><h2 id="recent">Recently updated for you</h2><a href="{{ url_for('documents') }}">All documents →</a></div>
+    <ul class="rows">
+      {% for d in recent %}
+      <li><a href="{{ url_for('document', doc_id=d.doc_id) }}"><span class="kind">{{ d.kind }}</span><span class="t">{{ d.title }}</span><span class="d">{{ departments[d.dept] }}</span><time>{{ d.updated }}</time></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

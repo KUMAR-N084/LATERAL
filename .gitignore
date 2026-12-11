@@ -1,0 +1,42 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+outputs/
+outputs_quick/
+interim/
+interim_quick/
+data/
+.agents/
+.claude/
+.vscode/
+.idea/
+*.log
+
+# Never publish raw logs or secrets (the app only needs the hourly counts in app_data/)
+*.evtx
+*.txt.gz
+*.csv.gz
+.env
+.streamlit/secrets.toml
+
+# Live part (operational beta): runtime files. Backups hold password hashes and key hashes: never publish them.
+.venv/
+operational/logs/
+operational/run/
+operational/backups/
+operational/outbox/
+*.sqlite3
+_packages/
+releases/
+
+# Not part of the public code (11 Dec 2026): the report and paper (checked by DrillBit before publishing), the project
+# diary, copies kept before changes, and the old duplicate folder
+report/
+project_diary_full.md
+_ui_backup*/
+_previous*/
+lateral/
+_lateral_testcopy.tgz
+*.tgz
+.env.*
+!.env.example

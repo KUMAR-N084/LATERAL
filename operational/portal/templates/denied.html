@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}No access · Corvane intranet{% endblock %}
+{% block main %}
+<div class="page narrow">
+  <div class="stop">
+    <p class="eyebrow">Access refused</p>
+    <h1>You don't have access to this.</h1>
+    <p><code>{{ resource }}</code> is restricted. The refusal has been recorded.</p>
+    <p>If your work needs it, ask the document's department lead or the IT desk.</p>
+    <a class="button" href="{{ url_for('documents') }}">Back to documents</a>
+  </div>
+</div>
+{% endblock %}

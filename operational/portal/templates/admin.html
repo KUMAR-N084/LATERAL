@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}People · Corvane intranet{% endblock %}
+{% block main %}
+<div class="page">
+  <p class="eyebrow">Administration</p>
+  <h1>People</h1>
+  <p class="lede">Accounts are added and reset with <code>scripts\create_portal_users.py</code> on the server.</p>
+  {% if ended is not none %}<p class="flash">{{ who }}: {{ ended }} session{{ '' if ended == 1 else 's' }} signed out.</p>{% endif %}
+  <table class="people">
+    <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Department</th><th scope="col">Role</th><th scope="col">Last sign-in (UTC)</th><th scope="col">Status</th><th scope="col">Signed in</th></tr></thead>
+    <tbody>
+    {% for p in people %}
+      <tr><td>{{ p.full_name or '-' }}</td><td><code>{{ p.username }}</code></td><td>{{ departments.get(p.department, '-') }}</td><td>{{ 'Administrator' if p.role == 'admin' else 'Employee' }}</td><td>{{ p.last_login.strftime('%d %b %Y, %H:%M') if p.last_login else 'never' }}</td><td>{{ 'Disabled' if p.disabled else 'Active' }}</td>
+        <td>{% set n = active.get(p.username, 0) %}{{ n }}{% if n %}
+          <form method="post" action="{{ url_for('admin_end_sessions', username=p.username) }}" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="btn tiny">Sign out</button>
+          </form>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

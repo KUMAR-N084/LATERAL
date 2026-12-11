@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Corvane intranet{% endblock %}
+{% block bodyclass %}entry{% endblock %}
+{% block main %}
+<div class="entry-wrap">
+  <section class="entry-card" aria-labelledby="signin">
+    <div class="entry-side">
+      <span class="glyph big" aria-hidden="true">C</span>
+      <p class="entry-name">Corvane<br>Instruments</p>
+      <p class="entry-line">Sensor assemblies since 1998.<span>(Not really. The company is made up.)</span></p>
+      <p class="entry-note">Activity on this intranet is monitored for the LATERAL security project.</p>
+    </div>
+    <form class="entry-form" method="post" action="{{ url_for('login') }}" autocomplete="on">
+      <h1 id="signin">Sign in</h1>
+      {% if expired %}<p class="flash info" role="status">You were signed out after a while without activity. Sign in again.</p>{% endif %}
+      {% if error %}<p class="flash bad" role="alert">{{ error }}</p>{% endif %}
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <label for="u">Username</label>
+      <input id="u" name="username" value="{{ username or '' }}" maxlength="64" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+      <label for="p">Password</label>
+      <input id="p" name="password" type="password" maxlength="256" autocomplete="current-password" required>
+      <button type="submit" class="primary">Sign in</button>
+      <p class="hint">Forgotten your password? Ask the IT desk; nobody from IT will ask you for it.</p>
+    </form>
+  </section>
+</div>
+{% endblock %}

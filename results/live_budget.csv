@@ -1,0 +1,161 @@
+seed,method,k,split,policy,alerts_a_day,max_day,days_over,caught,attacks,wait_h,dropped
+42,forest,100,val,fixed threshold,595.5,844,4,24,81,,
+42,forest,100,val,"queue, k a day",100.0,100,0,6,81,4.9225,1982.0
+42,forest,100,val,"queue, threshold from earlier days",71.25,100,0,6,81,2.6070175438596492,534.0
+42,forest,100,val,daily top k (after the day),100.0,100,0,7,81,,
+42,forest,100,test,fixed threshold,250.5,270,4,26,135,,
+42,forest,100,test,"queue, k a day",100.0,100,0,17,135,4.78,602.0
+42,forest,100,test,"queue, threshold from earlier days",100.0,100,0,17,135,4.78,328.0
+42,forest,100,test,daily top k (after the day),100.0,100,0,17,135,,
+42,forest,1000,val,fixed threshold,11289.0,14313,4,57,81,,
+42,forest,1000,val,"queue, k a day",1000.0,1000,0,26,81,2.85,41156.0
+42,forest,1000,val,"queue, threshold from earlier days",895.75,1000,0,26,81,2.2659782305330727,9054.0
+42,forest,1000,val,daily top k (after the day),1000.0,1000,0,28,81,,
+42,forest,1000,test,fixed threshold,2350.75,2676,4,58,135,,
+42,forest,1000,test,"queue, k a day",1000.0,1000,0,43,135,2.96925,5403.0
+42,forest,1000,test,"queue, threshold from earlier days",1000.0,1000,0,43,135,2.96925,3121.0
+42,forest,1000,test,daily top k (after the day),1000.0,1000,0,43,135,,
+42,rule,100,val,fixed threshold,1750.25,2379,4,62,81,,
+42,rule,100,val,"queue, k a day",100.0,100,0,24,81,3.3825,6601.0
+42,rule,100,val,"queue, threshold from earlier days",74.25,100,0,24,81,1.4006734006734007,1941.0
+42,rule,100,val,daily top k (after the day),100.0,100,0,25,81,,
+42,rule,100,test,fixed threshold,209.5,220,4,27,135,,
+42,rule,100,test,"queue, k a day",100.0,100,0,18,135,2.18,438.0
+42,rule,100,test,"queue, threshold from earlier days",100.0,100,0,18,135,2.18,234.0
+42,rule,100,test,daily top k (after the day),100.0,100,0,18,135,,
+42,rule,1000,val,fixed threshold,2529.75,3185,4,62,81,,
+42,rule,1000,val,"queue, k a day",1000.0,1000,0,49,81,3.98325,6119.0
+42,rule,1000,val,"queue, threshold from earlier days",844.25,1000,0,49,81,3.7326029019840097,2001.0
+42,rule,1000,val,daily top k (after the day),1000.0,1000,0,51,81,,
+42,rule,1000,test,fixed threshold,2283.75,2485,4,81,135,,
+42,rule,1000,test,"queue, k a day",1000.0,1000,0,54,135,3.37425,5135.0
+42,rule,1000,test,"queue, threshold from earlier days",1000.0,1000,0,54,135,3.37425,2678.0
+42,rule,1000,test,daily top k (after the day),1000.0,1000,0,55,135,,
+43,forest,100,val,fixed threshold,423.25,623,4,23,81,,
+43,forest,100,val,"queue, k a day",100.0,100,0,6,81,4.805,1293.0
+43,forest,100,val,"queue, threshold from earlier days",73.75,100,0,6,81,2.610169491525424,390.0
+43,forest,100,val,daily top k (after the day),100.0,100,0,7,81,,
+43,forest,100,test,fixed threshold,255.0,283,4,25,135,,
+43,forest,100,test,"queue, k a day",100.0,100,0,13,135,3.13,620.0
+43,forest,100,test,"queue, threshold from earlier days",100.0,100,0,13,135,3.13,350.0
+43,forest,100,test,daily top k (after the day),100.0,100,0,12,135,,
+43,forest,1000,val,fixed threshold,6597.25,8450,4,48,81,,
+43,forest,1000,val,"queue, k a day",1000.0,1000,0,26,81,2.75725,22389.0
+43,forest,1000,val,"queue, threshold from earlier days",920.75,1000,0,26,81,2.173228346456693,4917.0
+43,forest,1000,val,daily top k (after the day),1000.0,1000,0,27,81,,
+43,forest,1000,test,fixed threshold,2190.25,2560,4,52,135,,
+43,forest,1000,test,"queue, k a day",1000.0,1000,0,45,135,2.98775,4761.0
+43,forest,1000,test,"queue, threshold from earlier days",1000.0,1000,0,45,135,2.98775,3047.0
+43,forest,1000,test,daily top k (after the day),1000.0,1000,0,45,135,,
+43,rule,100,val,fixed threshold,1742.75,2373,4,62,81,,
+43,rule,100,val,"queue, k a day",100.0,100,0,23,81,3.215,6571.0
+43,rule,100,val,"queue, threshold from earlier days",73.75,100,0,23,81,1.583050847457627,1936.0
+43,rule,100,val,daily top k (after the day),100.0,100,0,25,81,,
+43,rule,100,test,fixed threshold,209.5,220,4,27,135,,
+43,rule,100,test,"queue, k a day",100.0,100,0,18,135,2.085,438.0
+43,rule,100,test,"queue, threshold from earlier days",100.0,100,0,18,135,2.085,223.0
+43,rule,100,test,daily top k (after the day),100.0,100,0,19,135,,
+43,rule,1000,val,fixed threshold,2488.0,3145,4,63,81,,
+43,rule,1000,val,"queue, k a day",1000.0,1000,0,50,81,3.9515,5952.0
+43,rule,1000,val,"queue, threshold from earlier days",840.5,1000,0,50,81,3.7236763831052944,1879.0
+43,rule,1000,val,daily top k (after the day),1000.0,1000,0,52,81,,
+43,rule,1000,test,fixed threshold,2247.0,2453,4,78,135,,
+43,rule,1000,test,"queue, k a day",1000.0,1000,0,53,135,3.361,4988.0
+43,rule,1000,test,"queue, threshold from earlier days",1000.0,1000,0,53,135,3.361,2591.0
+43,rule,1000,test,daily top k (after the day),1000.0,1000,0,53,135,,
+44,forest,100,val,fixed threshold,264.5,347,4,21,81,,
+44,forest,100,val,"queue, k a day",100.0,100,0,8,81,4.0125,658.0
+44,forest,100,val,"queue, threshold from earlier days",76.0,100,0,8,81,1.9736842105263157,208.0
+44,forest,100,val,daily top k (after the day),100.0,100,0,8,81,,
+44,forest,100,test,fixed threshold,221.5,238,4,25,135,,
+44,forest,100,test,"queue, k a day",100.0,100,0,11,135,2.84,486.0
+44,forest,100,test,"queue, threshold from earlier days",100.0,100,0,11,135,2.84,336.0
+44,forest,100,test,daily top k (after the day),100.0,100,0,10,135,,
+44,forest,1000,val,fixed threshold,3300.25,4505,4,36,81,,
+44,forest,1000,val,"queue, k a day",1000.0,1000,0,27,81,2.3825,9201.0
+44,forest,1000,val,"queue, threshold from earlier days",890.5,1000,0,27,81,1.8147108366086468,2101.0
+44,forest,1000,val,daily top k (after the day),1000.0,1000,0,28,81,,
+44,forest,1000,test,fixed threshold,1881.75,2060,4,49,135,,
+44,forest,1000,test,"queue, k a day",1000.0,1000,0,44,135,2.78125,3527.0
+44,forest,1000,test,"queue, threshold from earlier days",1000.0,1000,0,44,135,2.78125,2547.0
+44,forest,1000,test,daily top k (after the day),1000.0,1000,0,45,135,,
+44,rule,100,val,fixed threshold,1750.5,2377,4,62,81,,
+44,rule,100,val,"queue, k a day",100.0,100,0,24,81,3.465,6602.0
+44,rule,100,val,"queue, threshold from earlier days",74.25,100,0,24,81,1.4781144781144782,1934.0
+44,rule,100,val,daily top k (after the day),100.0,100,0,25,81,,
+44,rule,100,test,fixed threshold,209.5,220,4,27,135,,
+44,rule,100,test,"queue, k a day",100.0,100,0,18,135,2.1075,438.0
+44,rule,100,test,"queue, threshold from earlier days",100.0,100,0,18,135,2.1075,232.0
+44,rule,100,test,daily top k (after the day),100.0,100,0,18,135,,
+44,rule,1000,val,fixed threshold,2510.5,3155,4,62,81,,
+44,rule,1000,val,"queue, k a day",1000.0,1000,0,47,81,3.94525,6042.0
+44,rule,1000,val,"queue, threshold from earlier days",844.25,1000,0,47,81,3.683446846313296,1891.0
+44,rule,1000,val,daily top k (after the day),1000.0,1000,0,48,81,,
+44,rule,1000,test,fixed threshold,2269.0,2473,4,69,135,,
+44,rule,1000,test,"queue, k a day",1000.0,1000,0,56,135,3.3885,5076.0
+44,rule,1000,test,"queue, threshold from earlier days",1000.0,1000,0,56,135,3.3885,2629.0
+44,rule,1000,test,daily top k (after the day),1000.0,1000,0,56,135,,
+45,forest,100,val,fixed threshold,256.75,335,4,17,81,,
+45,forest,100,val,"queue, k a day",100.0,100,0,6,81,3.99,627.0
+45,forest,100,val,"queue, threshold from earlier days",75.75,100,0,6,81,1.561056105610561,217.0
+45,forest,100,val,daily top k (after the day),100.0,100,0,6,81,,
+45,forest,100,test,fixed threshold,232.75,270,4,20,135,,
+45,forest,100,test,"queue, k a day",100.0,100,0,12,135,3.4275,531.0
+45,forest,100,test,"queue, threshold from earlier days",100.0,100,0,12,135,3.4275,341.0
+45,forest,100,test,daily top k (after the day),100.0,100,0,11,135,,
+45,forest,1000,val,fixed threshold,3630.25,4810,4,32,81,,
+45,forest,1000,val,"queue, k a day",1000.0,1000,0,25,81,2.442,10521.0
+45,forest,1000,val,"queue, threshold from earlier days",895.75,1000,0,25,81,1.8356126151269885,2171.0
+45,forest,1000,val,daily top k (after the day),1000.0,1000,0,25,81,,
+45,forest,1000,test,fixed threshold,1879.0,2037,4,47,135,,
+45,forest,1000,test,"queue, k a day",1000.0,1000,0,38,135,2.718,3516.0
+45,forest,1000,test,"queue, threshold from earlier days",1000.0,1000,0,38,135,2.718,2450.0
+45,forest,1000,test,daily top k (after the day),1000.0,1000,0,39,135,,
+45,rule,100,val,fixed threshold,1742.75,2376,4,62,81,,
+45,rule,100,val,"queue, k a day",100.0,100,0,24,81,3.3575,6571.0
+45,rule,100,val,"queue, threshold from earlier days",74.75,100,0,25,81,1.6889632107023411,1925.0
+45,rule,100,val,daily top k (after the day),100.0,100,0,25,81,,
+45,rule,100,test,fixed threshold,209.5,220,4,27,135,,
+45,rule,100,test,"queue, k a day",100.0,100,0,17,135,2.215,438.0
+45,rule,100,test,"queue, threshold from earlier days",100.0,100,0,17,135,2.215,228.0
+45,rule,100,test,daily top k (after the day),100.0,100,0,18,135,,
+45,rule,1000,val,fixed threshold,2505.75,3187,4,62,81,,
+45,rule,1000,val,"queue, k a day",1000.0,1000,0,47,81,3.89225,6023.0
+45,rule,1000,val,"queue, threshold from earlier days",836.0,1000,0,47,81,3.64683014354067,1850.0
+45,rule,1000,val,daily top k (after the day),1000.0,1000,0,47,81,,
+45,rule,1000,test,fixed threshold,2218.75,2445,4,78,135,,
+45,rule,1000,test,"queue, k a day",1000.0,1000,0,53,135,3.34275,4875.0
+45,rule,1000,test,"queue, threshold from earlier days",1000.0,1000,0,53,135,3.34275,2451.0
+45,rule,1000,test,daily top k (after the day),1000.0,1000,0,55,135,,
+46,forest,100,val,fixed threshold,302.0,412,4,20,81,,
+46,forest,100,val,"queue, k a day",100.0,100,0,9,81,4.84,808.0
+46,forest,100,val,"queue, threshold from earlier days",70.5,100,0,9,81,2.8085106382978724,266.0
+46,forest,100,val,daily top k (after the day),100.0,100,0,9,81,,
+46,forest,100,test,fixed threshold,240.75,267,4,21,135,,
+46,forest,100,test,"queue, k a day",100.0,100,0,17,135,4.0625,563.0
+46,forest,100,test,"queue, threshold from earlier days",100.0,100,0,17,135,4.0625,359.0
+46,forest,100,test,daily top k (after the day),100.0,100,0,15,135,,
+46,forest,1000,val,fixed threshold,5772.75,7269,4,36,81,,
+46,forest,1000,val,"queue, k a day",1000.0,1000,0,25,81,2.5875,19091.0
+46,forest,1000,val,"queue, threshold from earlier days",907.75,1000,0,25,81,1.9443679427155054,3707.0
+46,forest,1000,val,daily top k (after the day),1000.0,1000,0,25,81,,
+46,forest,1000,test,fixed threshold,1923.0,2128,4,45,135,,
+46,forest,1000,test,"queue, k a day",1000.0,1000,0,42,135,2.8135,3692.0
+46,forest,1000,test,"queue, threshold from earlier days",1000.0,1000,0,42,135,2.8135,2615.0
+46,forest,1000,test,daily top k (after the day),1000.0,1000,0,42,135,,
+46,rule,100,val,fixed threshold,1742.5,2379,4,62,81,,
+46,rule,100,val,"queue, k a day",100.0,100,0,23,81,3.375,6570.0
+46,rule,100,val,"queue, threshold from earlier days",74.0,100,0,23,81,1.4155405405405406,1933.0
+46,rule,100,val,daily top k (after the day),100.0,100,0,25,81,,
+46,rule,100,test,fixed threshold,209.5,220,4,27,135,,
+46,rule,100,test,"queue, k a day",100.0,100,0,18,135,2.115,438.0
+46,rule,100,test,"queue, threshold from earlier days",100.0,100,0,18,135,2.115,235.0
+46,rule,100,test,daily top k (after the day),100.0,100,0,19,135,,
+46,rule,1000,val,fixed threshold,2516.75,3194,4,63,81,,
+46,rule,1000,val,"queue, k a day",1000.0,1000,0,49,81,3.8665,6067.0
+46,rule,1000,val,"queue, threshold from earlier days",841.75,1000,0,49,81,3.7136917136917136,1898.0
+46,rule,1000,val,daily top k (after the day),1000.0,1000,0,51,81,,
+46,rule,1000,test,fixed threshold,2246.5,2458,4,76,135,,
+46,rule,1000,test,"queue, k a day",1000.0,1000,0,53,135,3.32325,4986.0
+46,rule,1000,test,"queue, threshold from earlier days",1000.0,1000,0,53,135,3.32325,2605.0
+46,rule,1000,test,daily top k (after the day),1000.0,1000,0,53,135,,

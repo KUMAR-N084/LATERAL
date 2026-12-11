@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Corvane intranet{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% if me %}
+<header class="bar">
+  <a class="mark" href="{{ url_for('home') }}"><span class="glyph" aria-hidden="true">C</span><span class="word">Corvane<small>Instruments intranet</small></span></a>
+  <nav aria-label="Main">
+    <a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Noticeboard</a>
+    <a href="{{ url_for('documents') }}"{% if request.endpoint in ('documents', 'document') %} aria-current="page"{% endif %}>Documents</a>
+    {% if me.role == 'admin' %}<a href="{{ url_for('admin') }}"{% if request.endpoint == 'admin' %} aria-current="page"{% endif %}>People</a>{% endif %}
+    <a href="{{ url_for('profile') }}"{% if request.endpoint == 'profile' %} aria-current="page"{% endif %}>My account</a>
+  </nav>
+  <form class="out" method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <span class="who">{{ me.full_name or me.username }}<small>{{ departments.get(me.department, '') }}</small></span>
+    <button type="submit">Sign out</button>
+  </form>
+</header>
+{% endif %}
+<main>{% block main %}{% endblock %}</main>
+<footer class="foot">
+  <p>Corvane Instruments is a fictional company. This intranet is a test environment for the LATERAL security project:
+  sign-ins, page visits, refused requests and downloads here are recorded and analysed.</p>
+</footer>
+</body>
+</html>

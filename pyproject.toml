@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ifbaseline"
+version = "1.0.0"
+description = "Multisource unsupervised anomaly detection and multi-step reconstruction on LANL Cyber1"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.0", "numpy>=1.24", "pyarrow>=14.0.1", "scikit-learn>=1.5", "pyyaml>=6.0", "matplotlib>=3.7", "networkx>=3.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["ignore:datetime.datetime.utcnow:DeprecationWarning"]   # from mongomock, the test stand-in for MongoDB
+pythonpath = ["src"]
+testpaths = ["tests"]

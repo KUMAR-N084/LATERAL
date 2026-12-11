@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Documents · Corvane intranet{% endblock %}
+{% block main %}
+<div class="page">
+  <p class="eyebrow">Documents</p>
+  <h1>Shared documents</h1>
+  <p class="lede">A padlock means the document belongs to another department or to administrators. Ask its department lead if your work needs it.</p>
+  {% for dept, items in groups.items() %}
+  <section class="ledger" aria-labelledby="g{{ loop.index }}">
+    <div class="ledger-head"><h2 id="g{{ loop.index }}">{{ dept }}</h2></div>
+    <ul class="rows">
+      {% for d, allowed in items %}
+      <li class="{{ 'locked' if not allowed }}"><a href="{{ url_for('document', doc_id=d.doc_id) }}"><span class="kind">{{ d.kind }}</span><span class="t">{% if not allowed %}<span class="sr">Restricted: </span>{% endif %}{{ d.title }}</span><span class="d">{{ 'Everyone' if d.access == 'all' else departments[d.dept] ~ ' only' if d.access == 'dept' else 'Administrators only' }}</span><time>{{ d.updated }}</time></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

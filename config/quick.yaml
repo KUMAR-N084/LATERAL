@@ -1,0 +1,21 @@
+# Small trial run on the REAL data (first 3 days, small sample) to check everything works before the big run.
+data:
+  raw_dir: data/raw
+  interim_dir: interim_quick
+  out_dir: outputs_quick
+  window_seconds: 3600
+  chunksize: 1000000
+  day_range: [0, 2]
+sample:
+  census_day: 0
+  human_users: 300
+  machine_users: 100
+  seed: 42
+split:
+  train: [0, 0]
+  val: [1, 1]
+  test: [2, 2]
+  test2: [20, 29]
+features:
+  rare_threshold: 0.01
+  active_hour_min_windows: 1

@@ -1,0 +1,20 @@
+data:
+  raw_dir: data/raw            # override with --data-dir "D:\Downloads\project_data"
+  interim_dir: interim         # aggregated tables (safe to delete, re-created by stage 2)
+  out_dir: outputs
+  window_seconds: 3600         # 1-hour windows (confirmed)
+  chunksize: 1000000
+  day_range: [0, 15]           # days to process (0-based, inclusive)
+sample:
+  census_day: 0                # benign users are sampled from users active on this day
+  human_users: 2000
+  machine_users: 500
+  seed: 42
+split:                         # confirmed time split (inclusive day ranges)
+  train: [0, 7]
+  val: [8, 11]
+  test: [12, 15]
+  test2: [20, 29]              # only used if day_range reaches these days
+features:
+  rare_threshold: 0.01         # a value is rare if seen in < 1% of training windows
+  active_hour_min_windows: 2   # hour-of-day counts as "usual" for a user if active in >= 2 training windows

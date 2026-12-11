@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Corvane intranet{% endblock %}
+{% block main %}
+<div class="page narrow"><div class="stop"><h1>{{ title }}</h1><p>{{ text }}</p><a class="button" href="{{ url_for('home') }}">Go to the noticeboard</a></div></div>
+{% endblock %}

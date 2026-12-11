@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }} · Corvane intranet{% endblock %}
+{% block main %}
+<div class="page narrow">
+  <p class="eyebrow"><a href="{{ url_for('documents') }}">Documents</a> / {{ departments[doc.dept] }}</p>
+  <article class="sheet">
+    <header><span class="kind">{{ doc.kind }}</span><h1>{{ doc.title }}</h1><p class="meta">Updated {{ doc.updated }}</p></header>
+    <p>{{ doc.body }}</p>
+    <a class="button" href="{{ url_for('download', doc_id=doc.doc_id) }}">Download as text</a>
+  </article>
+</div>
+{% endblock %}

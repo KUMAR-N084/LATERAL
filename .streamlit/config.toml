@@ -1,0 +1,75 @@
+# Dark graphite console theme (10 Dec 2026). For light screenshots (report, slides) run:
+#   Linux or macOS:
+#     CONSOLE_THEME=print streamlit run streamlit_app.py --theme.base light --theme.primaryColor "#B86E0B" --theme.backgroundColor "#F4F6F9" --theme.secondaryBackgroundColor "#FFFFFF" --theme.textColor "#13202F" --theme.borderColor "#D3DAE3" --theme.dataframeHeaderBackgroundColor "#E9EEF4" --theme.dataframeBorderColor "#DCE2EA"
+#   Windows PowerShell:
+#     $env:CONSOLE_THEME="print"; streamlit run streamlit_app.py --theme.base light --theme.primaryColor "#B86E0B" --theme.backgroundColor "#F4F6F9" --theme.secondaryBackgroundColor "#FFFFFF" --theme.textColor "#13202F" --theme.borderColor "#D3DAE3" --theme.dataframeHeaderBackgroundColor "#E9EEF4" --theme.dataframeBorderColor "#DCE2EA"
+#   (close that window afterwards, or run  Remove-Item Env:CONSOLE_THEME , to get the dark version back)
+[theme]
+base = "dark"
+primaryColor = "#5B91D8"
+backgroundColor = "#101318"
+secondaryBackgroundColor = "#1B2028"
+textColor = "#E6EAF0"
+linkColor = "#8DB5EA"
+borderColor = "#303844"
+dataframeBorderColor = "#2A313C"
+dataframeHeaderBackgroundColor = "#161A21"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+font = "IBM Plex Sans"
+headingFont = "IBM Plex Sans"
+codeFont = "IBM Plex Mono"
+headingFontWeights = [600, 600, 600, 600, 500, 500]
+metricValueFontSize = "1.9rem"
+metricValueFontWeight = 600
+chartCategoricalColors = ["#5B91D8", "#E3A33F", "#4CB782", "#939DAB", "#B28DE0"]
+showSidebarBorder = true
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-400-normal.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-500-normal.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-600-normal.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/ibm-plex-sans-latin-700-normal.woff2"
+weight = 700
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/ibm-plex-mono-latin-400-normal.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/ibm-plex-mono-latin-500-normal.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/ibm-plex-mono-latin-600-normal.woff2"
+weight = 600
+
+
+[theme.sidebar]
+backgroundColor = "#151920"
+secondaryBackgroundColor = "#1F252E"
+textColor = "#C5CDD8"
+borderColor = "#262D37"
+
+[server]
+maxUploadSize = 20
+enableStaticServing = true
+
+[client]
+toolbarMode = "viewer"
+# Errors show only their type, not file paths and code (security review, 30 Nov 2026)
+showErrorDetails = "type"
+
+[browser]
+gatherUsageStats = false

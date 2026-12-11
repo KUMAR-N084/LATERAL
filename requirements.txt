@@ -1,0 +1,14 @@
+pandas>=2.0
+numpy>=1.24
+pyarrow>=14.0.1
+scikit-learn>=1.5
+pyyaml>=6.0
+pytest>=9.0.3
+matplotlib>=3.7
+networkx>=3.0
+streamlit>=1.67
+altair>=5.5
+reportlab>=4.0
+mongomock>=4.1            # tests of the live part (an in-memory MongoDB stand-in)
+pypdf>=6.21.4              # tests read the incident PDF reports back
+-r operational/requirements.txt

@@ -1,0 +1,11 @@
+{
+ "max_budget": 1000,
+ "seeds": [
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "train_last_window": 191
+}

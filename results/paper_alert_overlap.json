@@ -1,0 +1,21 @@
+{
+ "rows_forest": 1164,
+ "rows_rule": 647,
+ "overlap_rows": 113,
+ "hits_forest": 27,
+ "hits_rule": 24,
+ "hits_both": 14,
+ "hits_forest_only": 13,
+ "hits_rule_only": 10,
+ "attack_hours_test": 135,
+ "all_test_median_auth_total": 27.0,
+ "all_test_machine_share_w": 0.6229394746314683,
+ "forest_machine_share_w": 0.12645008286903783,
+ "forest_distinct_users": 293,
+ "forest_median_auth_total": 139.0,
+ "forest_top10_users_share_w": 0.36771099529548434,
+ "rule_machine_share_w": 0.5799329215238141,
+ "rule_distinct_users": 163,
+ "rule_median_auth_total": 78.0,
+ "rule_top10_users_share_w": 0.6960552114032907
+}

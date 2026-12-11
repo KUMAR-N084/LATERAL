@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My account · Corvane intranet{% endblock %}
+{% block main %}
+<div class="page narrow">
+  <p class="eyebrow">My account</p>
+  <h1>{{ me.full_name or me.username }}</h1>
+  <dl class="facts">
+    <dt>Username</dt><dd><code>{{ me.username }}</code></dd>
+    <dt>Department</dt><dd>{{ departments.get(me.department, '-') }}</dd>
+    <dt>Role</dt><dd>{{ 'Administrator' if me.role == 'admin' else 'Employee' }}</dd>
+    <dt>Signed in</dt><dd>{{ me.last_login.strftime('%d %b %Y, %H:%M') ~ ' UTC' if me.last_login else '-' }}</dd>
+    <dt>This browser</dt><dd><code>{{ device }}</code><small>A random reference kept in a cookie, so a sign-in from a new device can be noticed. It contains nothing about you.</small></dd>
+  </dl>
+  <h2 class="sub">Where you are signed in</h2>
+  {% if ended is not none %}<p class="flash">{{ ended }} other session{{ '' if ended == 1 else 's' }} signed out.</p>{% endif %}
+  <table class="people sessions">
+    <thead><tr><th scope="col">Browser</th><th scope="col">Address</th><th scope="col">Since (UTC)</th><th scope="col">Last active (UTC)</th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr><td>{{ s.browser }}{% if s.ref == current %} <span class="tag">this one</span>{% endif %}</td><td><code>{{ s.ip }}</code></td><td>{{ s.started_at.strftime('%d %b, %H:%M') }}</td><td>{{ s.last_seen.strftime('%d %b, %H:%M') }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if sessions|length > 1 %}
+  <form method="post" action="{{ url_for('end_other_sessions') }}" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="btn ghost">Sign out everywhere else</button>
+  </form>
+  {% endif %}
+  <p class="hint">Don't recognise a session? Sign out everywhere else, then tell the IT desk.</p>
+</div>
+{% endblock %}
