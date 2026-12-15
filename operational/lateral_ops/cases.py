@@ -137,7 +137,9 @@ def record_alert(db, hit: dict, ev: dict, _depth: int = 0) -> dict:
         db.alerts.update_one({"_id": existing["_id"]},
                              {"$addToSet": {"event_ids": {"$each": ids}}, "$set": {"last_seen": max(max(times), existing["last_seen"]),
                                                                                     "severity": sev, "reason": hit["reason"], "updated_at": t,
-                                                                                    "assessment": assessment(sev)},
+                                                                                    "assessment": assessment(sev),
+                                                                                    **({"model": hit["extra"]["model"]}
+                                                                                       if (hit.get("extra") or {}).get("model") else {})},
                               "$min": {"first_seen": min(times)},
                               "$inc": {"occurrences": 1},
                               "$push": {"reasons": {"$each": [{"at": t, "severity": hit["severity"], "reason": hit["reason"]}],
@@ -146,7 +148,7 @@ def record_alert(db, hit: dict, ev: dict, _depth: int = 0) -> dict:
         alert["_raised"] = sev != existing["severity"]
         return alert
     alert = {"alert_id": _new_id("ALT"), "rule_id": rule["rule_id"], "rule_version": rule.get("version", 1), "active_key": key,
-             "detection_method": "rule", "title": rule["title"], "description": rule["description"], "reason": hit["reason"],
+             "detection_method": hit.get("method", "rule"), "title": rule["title"], "description": rule["description"], "reason": hit["reason"],
              "severity": hit["severity"], "assessment": assessment(hit["severity"]), "recommended_action": rule.get("action", ""),
              "entity_type": hit["entity_field"], "entity": entity, "account": ev.get("account"), "host": ev.get("host"),
              "device": (ev.get("details") or {}).get("device"),          # the intranet browser reference, when there is one
@@ -155,6 +157,8 @@ def record_alert(db, hit: dict, ev: dict, _depth: int = 0) -> dict:
              "dedupe_key": key, "incident_id": None, "detection_latency_ms": latency_ms, "occurrences": 1,
              "reasons": [{"at": t, "severity": hit["severity"], "reason": hit["reason"]}],
              "delivery_latency_ms": int((ev["received_at"] - ev["ts"]).total_seconds() * 1000)}
+    if (hit.get("extra") or {}).get("model"):
+        alert["model"] = hit["extra"]["model"]      # the behaviour model's score, top features and all 27 values
     try:
         db.alerts.insert_one(alert)
     except DuplicateKeyError:                    # requirement 22: another worker made this alert a moment ago
@@ -282,7 +286,7 @@ def attach_to_incident(db, alert: dict) -> dict | None:
 # ------------------------------------------------------------------ severity (requirement 14)
 KINDS_BY_PREFIX = [("AUTH-", "authentication"), ("ACCESS-", "resource access"), ("DOWNLOAD-", "data access"),
                    ("NEW-DEVICE", "sign-in context"), ("OFF-HOURS", "sign-in context"), ("PROC-", "process activity"),
-                   ("DNS-", "DNS lookups"), ("NET-", "network connections")]
+                   ("DNS-", "DNS lookups"), ("NET-", "network connections"), ("AI-", "behaviour model")]
 CONTEXT_KINDS = {"sign-in context"}            # when and where someone signed in: context, never corroboration by itself
 CONSEQUENCES = {"AUTH-SUCCESS-AFTER-FAIL": "a sign-in succeeded right after the failures",
                 "DOWNLOAD-BURST": "documents were downloaded"}

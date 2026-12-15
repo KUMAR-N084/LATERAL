@@ -107,8 +107,21 @@ Every setting has limits, and an administrator can change them on the Detection 
 change within 10 seconds. The rules that compare with history judge each computer or account against its own past and
 give no verdict until there is enough of it. No rule claims bytes or packets: Sysmon does not record them.
 
-There is no live AI model. The Isolation Forest stays in the research part on the LANL data (requirement 10 was set
-aside: see `RESEARCH_LIMITATIONS.md`).
+Behaviour model (13 Dec 2026, `lateral_ops/behaviour.py`, rule AI-BEHAVIOUR). An Isolation Forest (200 trees) scores
+every hour of each person's activity on 27 features built the same way as the research features (sign-ins, programs,
+DNS lookups, connections, one flag per source; no bytes or packets, which Sysmon does not record). It is trained on the
+LANL training days (0 to 7) of the research sample, person accounts only, without reading any attack label. The score
+says how rare the hour is among the training hours; the alert is medium when an hour is rarer than 1 in 3,000 normal
+hours and high from 1 in 10,000 (chosen on the validation days 8 to 11), names the features furthest from normal, and
+joins the same incident as the rule alerts. Until an environment has 24 hours of history nothing counts as new or rare
+and the model raises nothing. Learning from the monitored network is a setting, off by default.
+
+Attack paths (`lateral_ops/paths.py`): each incident shows its sign-ins from computer to computer in time order, and two
+incidents join one attack path when one account reaches a computer through a never-used sign-in pair and another leaves
+it the same way within 6 hours (the research rule); computers used by more than 50 accounts never join incidents.
+
+The live part is tested on LANL by `operational/scripts/replay_test.py` (`run_replay_test.bat`; `--grade-only` grades a
+finished run again). On the replay of LANL days 6 to 15 (every red-team user and 150 other users; graded on days 12 to 15, `results/live_replay_report.md`) the rules found 33.3% of the 135 attack hours, the model 22.2% and either 43.7% (14 hours only by the model); per normal user and day the rules raised 0.855 alerts and the model 0.093.
 
 ## Correlation and reconstruction
 
@@ -133,6 +146,6 @@ The research page "Score replay" plays back the model's scores for recorded days
 
 ## Things that are deliberately not here
 
-No automatic blocking or account changes, no live model, no packet capture, no cloud services, no Docker. MongoDB has
+No automatic blocking or account changes, no packet capture, no cloud services, no Docker. MongoDB has
 no password on the demo laptop because it listens on 127.0.0.1 only; HTTPS is documented but not set up, because the
 demo runs on a private network with made-up accounts (`SECURITY.md`).

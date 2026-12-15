@@ -19,7 +19,7 @@ from logging.handlers import RotatingFileHandler
 from pymongo import ReturnDocument
 from pymongo.errors import PyMongoError
 
-from . import config
+from . import behaviour, config, paths
 from .cases import LIVE_ONLY, OPEN_STATES, attach_to_incident, backfill_open_keys, notify, record_alert
 from .db import audit, get_db, now
 from .rules import FAIL_TYPES, SUCCESS_TYPES, evaluate, load_rules, seed_rules
@@ -28,6 +28,7 @@ LEASE_SECONDS = 60
 MAX_ATTEMPTS = 3
 IDLE_SLEEP = 0.2                     # an idle worker looks for new events five times a second
 RULES_REFRESH_SECONDS = 10
+SCORE_SECONDS = 5                    # the behaviour model scores the hours that changed at most this often
 
 log = logging.getLogger("lateral.worker")
 log.setLevel(logging.INFO)
@@ -110,6 +111,11 @@ def _store(db, hit: dict, ev: dict, late: dict | None = None) -> str | None:
                                            "text": f"A {late['event_type']} event from {late['ts']:%d %b %H:%M:%S} UTC arrived "
                                                    f"{delay} minute(s) after it happened, after later events had been checked; "
                                                    f"{alert['rule_id']} was checked again and {alert['alert_id']} now includes it."})
+    if inc and (alert.get("_new") or alert.get("_raised")):
+        try:
+            paths.link(db, inc["incident_id"])        # join it to incidents it meets through a computer (attack paths)
+        except Exception as exc:                      # a path is extra context: it never stops detection
+            log.warning("attack path for %s not updated: %s", inc["incident_id"], type(exc).__name__)
     if alert.get("_new") or alert.get("_raised"):
         notify(db, "alert", alert["severity"], alert["title"] + (f" ({alert['entity']})" if alert.get("entity") else ""),
                alert["reason"], alert["alert_id"], inc["incident_id"] if inc else None,
@@ -121,6 +127,7 @@ def process(db, ev: dict, rules: dict) -> list[str]:
     """Detection for one event, then a re-check of later events it may change. Returns the ids of the alerts it created
     or extended."""
     out = [_store(db, hit, ev) for hit in evaluate(db, ev, rules)]
+    behaviour.mark(db, ev)                       # its hour is scored by the behaviour model in the next scoring pass
     for later in later_events(db, ev, rules):
         for hit in evaluate(db, later, rules):
             if _affected(hit, ev, later):
@@ -238,7 +245,7 @@ def main() -> None:
     signal.signal(signal.SIGINT, lambda *_: stop.update(now=True))
     if hasattr(signal, "SIGBREAK"):
         signal.signal(signal.SIGBREAK, lambda *_: stop.update(now=True))      # Ctrl+Break and stop.bat on Windows
-    db, started, total, last_rules, last_purge, rules = None, now(), 0, 0.0, 0.0, {}
+    db, started, total, last_rules, last_purge, last_score, rules = None, now(), 0, 0.0, 0.0, 0.0, {}
     print(f"LATERAL worker {worker_id} started; log in {config.LOG_DIR / 'worker.log'}")
     log.info("worker %s started", worker_id)
     while not stop["now"]:
@@ -247,12 +254,18 @@ def main() -> None:
                 db = get_db()
                 db.command("ping")
                 seed_rules(db)
+                behaviour.get_model(db)                  # trained once from app_data (a few seconds), then loaded
                 backfill_open_keys(db)
                 backfill_priority(db)
             if time.monotonic() - last_rules > RULES_REFRESH_SECONDS:      # rule changes in the console apply within seconds
                 rules, last_rules = load_rules(db), time.monotonic()
             n = run_once(db, worker_id, rules, limit=200)
             total += n
+            if n == 0 or time.monotonic() - last_score > SCORE_SECONDS:
+                res = behaviour.score_dirty(db, rules, _store)
+                last_score = time.monotonic()
+                if res["alerts"]:
+                    log.info("behaviour model: %s hours scored, %s alerts", res["hours"], res["alerts"])
             beat(db, worker_id, total, started)
             if time.monotonic() - last_purge > 3600:
                 res = purge_old(db)

@@ -62,7 +62,8 @@ VALIDATORS = {
 }
 OTHER = ["sessions", "login_attempts", "feature_windows", "campaigns", "analyst_actions", "notifications", "audit_logs",
          "model_versions", "processing_jobs", "detection_rules", "system_settings", "worker_status", "rule_counters",
-         "notification_stats", "portal_sessions", "source_auth_failures"]
+         "notification_stats", "portal_sessions", "source_auth_failures", "behaviour_dirty", "behaviour_seen", "behaviour_hours",
+         "behaviour_scores"]
 
 
 def _indexes(db) -> None:
@@ -116,6 +117,14 @@ def _indexes(db) -> None:
     ix("portal_sessions", [("username", ASCENDING), ("ended_at", ASCENDING)])
     ix("portal_sessions", [("started_at", ASCENDING)], expireAfterSeconds=30 * 86400)   # old session records go after 30 days
     ix("notification_stats", [("hour", DESCENDING)], unique=True)
+    ix("behaviour_dirty", [("env", ASCENDING), ("kind", ASCENDING), ("key", ASCENDING), ("hour", ASCENDING)], unique=True)
+    ix("behaviour_dirty", [("hour", ASCENDING), ("marked_at", ASCENDING)])
+    ix("behaviour_seen", [("env", ASCENDING), ("kind", ASCENDING), ("scope", ASCENDING), ("value", ASCENDING)], unique=True)
+    ix("behaviour_hours", [("env", ASCENDING), ("hour", ASCENDING)], unique=True)
+    ix("behaviour_scores", [("env", ASCENDING), ("account", ASCENDING), ("hour", ASCENDING)], unique=True)
+    ix("behaviour_scores", [("env", ASCENDING), ("scored_at", DESCENDING)])
+    ix("behaviour_scores", [("env", ASCENDING), ("score", DESCENDING)])
+    ix("security_events", [("details.src_host", ASCENDING), ("ts", DESCENDING)])    # accounts active on a computer (model)
 
 
 def init_db(db=None) -> dict:

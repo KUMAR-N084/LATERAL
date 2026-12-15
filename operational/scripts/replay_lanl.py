@@ -2,11 +2,18 @@
 and rules as live events, under a replay source, so every result carries the provenance "replay-lanl" and is never
 mixed with live results.
 
+This is the quick demonstration replay: a few hours of sign-ins, to show replayed incidents in the console. It is not a
+test of the live part. For that, scripts/replay_test.py replays every event of a random sample of users and grades the
+results (results/live_replay_report.md).
+
 What is replayed, and at what grain:
-  - background: app_data/incident_edges.parquet, the project's export of LANL authentication for hours 192 to 383, one
-    record per (account, source computer, destination computer, hour) with the first time it was seen and whether it
-    succeeded. Each record becomes one Windows sign-in event at that first time. This is coarser than the raw log
-    (repeated sign-ins of the same pair within an hour are one event), and every event says so in its details.
+  - flagged-hour sign-ins: app_data/incident_edges.parquet, the project's export of LANL sign-ins between computers for
+    hours 192 to 383, taken only from the user-hours that the research forest or the rule flagged (scripts/export_app_data.py),
+    one record per (account, source computer, destination computer, hour) with the first time it was seen and whether it
+    succeeded. Each record becomes one Windows sign-in event at that first time. Because these hours were already picked
+    out by the research detectors, what the live rules find in them says nothing about how often the live part would
+    alarm on ordinary activity. The grain is coarser than the raw log (repeated sign-ins of the same pair within an hour
+    are one event), and every event says so in its details.
   - red team: data/raw/redteam.txt, LANL's list of red-team sign-ins (time, account, source, destination), each one event
     with details.label "red team", if you put the file there (it is not shipped: download it from LANL). Otherwise
     app_data/redteam_edges.parquet, the same sign-ins by hour, each at the middle of its hour (grain "hour").
@@ -28,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EDGES = ROOT / "app_data" / "incident_edges.parquet"
 REDTEAM = ROOT / "data" / "raw" / "redteam.txt"          # LANL's own file, if you downloaded it (it is not shipped)
 REDTEAM_EDGES = ROOT / "app_data" / "redteam_edges.parquet"   # shipped: the same sign-ins, by hour
-GRAIN = "one event per account, source and destination computer per hour, at its first time (from incident_edges)"
+GRAIN = "one event per account, source and destination computer per hour, at its first time, from the hours the research detectors flagged (incident_edges)"
 
 
 def _user(u: str) -> str:
@@ -54,7 +61,7 @@ def build_events(from_hour: int, hours: int, anchor: datetime, edges_path: Path 
         out.append((t, {"source_event_id": _sid(f"lanl-bg-{t}-{r.user}-{r.src_host}-{r.dst_host}"),
                         "event_type": "windows.logon.success" if r.success else "windows.logon.failure",
                         "outcome": "success" if r.success else "failure", "account": r.user, "host": r.dst_host,
-                        "details": {"src_host": r.src_host, "lanl_time": t, "label": "background", "replay": "LANL Cyber1",
+                        "details": {"src_host": r.src_host, "lanl_time": t, "label": "flagged hour", "replay": "LANL Cyber1",
                                     "grain": "hourly edge"}}))
     if not redteam_path.exists() and REDTEAM_EDGES.exists():
         rt = pd.read_parquet(REDTEAM_EDGES)

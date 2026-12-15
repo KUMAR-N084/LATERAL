@@ -6,7 +6,8 @@ Version 1.0 (8 Dec 2026), in two editions built by `scripts/make_release.py`:
 
 - **Academic Edition v1.0**: the research project described below, on the public LANL Cyber1 dataset.
 - **Operational Edition v1.0 beta**: the same research project plus LATERAL's live part, which watches a demo employee
-  intranet and one Windows computer on your own network, detects with rules, and helps an analyst investigate. It is a
+  intranet and one Windows computer on your own network, detects with 19 rules and a behaviour model (an Isolation
+  Forest), and helps an analyst investigate. It is a
   research prototype for a controlled demonstration, not a production security product.
 
 Release 1.0.0 (7 Dec 2026, research only) is kept unchanged. The SHA-256 checksums of delivered files are kept beside

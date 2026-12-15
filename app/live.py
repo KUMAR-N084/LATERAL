@@ -559,8 +559,9 @@ def _play_beep():
 
 
 # ------------------------------------------------------------------ live dashboard
-METHOD_NOTE = "Detection: rule-based. Live AI detection is not in use (see the research limitations)."
-METHOD_NAME = {"rule": "rule-based", "ai": "AI (experimental)"}
+METHOD_NOTE = ("Detection: 19 rules and the behaviour model (an Isolation Forest trained on LANL, without attack labels). "
+               "Each alert says which one raised it.")
+METHOD_NAME = {"rule": "rule-based", "model": "behaviour model (AI)", "ai": "behaviour model (AI)"}
 
 
 def live_problems(m: dict) -> list[str]:
@@ -846,6 +847,17 @@ def _alert_detail(alert_id: str):
         if c2.button("Open its incident", key=f"toinc_{alert_id}", width="content"):
             st.session_state["live_incident"] = a["incident_id"]
             st.switch_page(pages["incidents"])
+    if a.get("model"):                              # the behaviour model's view of the hour
+        m = a["model"]
+        ui.label(f"What the behaviour model saw in the hour from {when(m.get('hour_start'), True)}")
+        ui.table(frame(m.get("top") or [], {"Feature": lambda t: t["words"], "This hour": lambda t: t["value"],
+                                            "Above normal hours": lambda t: ("far above" if t["sd"] >= 10 else f"{t['sd']:+.1f} sd")}))
+        with st.expander("All 27 values the model scored"):
+            ui.table(frame([{"k": k, "v": v} for k, v in (m.get("features") or {}).items()],
+                           {"Feature": lambda r: MODEL_WORDS.get(r["k"], r["k"]), "Value": lambda r: r["v"]}))
+        ui.note(f"Score {m.get('score')}: the share of the model's normal training hours that scored as high is 1 in "
+                f"{10 ** float(m.get('score') or 0):,.0f}. Model {ui.E(m.get('version', ''))}. A score says how unusual the hour is, "
+                "not that it was an attack.")
     if len(a.get("reasons") or []) > 1:            # a grouped alert: every reason it was given, newest last
         ui.label(f"Grouped: {a.get('occurrences', len(a['reasons']))} occurrences")
         ui.table(frame(a["reasons"], {"Time": lambda r: when(r["at"], True), "Severity": lambda r: sev_text(r["severity"]),
@@ -1038,6 +1050,110 @@ def _graph_view(g: dict):
             f"{c['failure']} failed or refused. " + " ".join(g["notes"][1:]))
 
 
+MODEL_WORDS = {"auth_total": "sign-ins", "auth_fail_cnt": "failed sign-ins", "auth_fail_ratio": "share failed",
+               "auth_dst_hosts": "computers signed in to", "auth_src_hosts": "computers signed in from",
+               "auth_new_dst_hosts": "computers new to the account", "auth_net_logon_ratio": "share network sign-ins",
+               "auth_logon_type_entropy": "mix of sign-in kinds", "auth_off_hours": "sign-ins at an unusual hour",
+               "proc_start_cnt": "programs started", "proc_distinct": "different programs", "proc_rare_cnt": "rare program starts",
+               "proc_new_cnt": "program starts new to the account", "proc_hosts": "computers running programs",
+               "dns_query_cnt": "DNS lookups", "dns_distinct_resolved": "different names", "dns_rare_cnt": "rare names looked up",
+               "dns_per_host_max": "lookups from one computer", "flow_cnt": "connections", "flow_dst_hosts": "different addresses",
+               "flow_dst_ports": "different ports", "flow_rare_dst_ratio": "share to rare addresses",
+               "flow_unseen_dst_ratio": "share to addresses never seen", "has_auth": "had sign-ins", "has_proc": "had programs",
+               "has_dns": "had DNS", "has_flow": "had connections"}
+
+
+def _chain_html(computers: list[str], steps: list[dict]) -> str:
+    """The computers in the order the path reached them, each hop drawn as an arrow with who, when and how."""
+    if not steps:
+        return ""
+    cells = []
+    for i, st_ in enumerate(steps[:24]):
+        first = "first time" if st_["first_time"] else "known"
+        cls = "hop bad" if st_["outcome"] == "failed" else ("hop new" if st_["first_time"] else "hop")
+        if i == 0:
+            cells.append(f'<span class="pc">{ui.E(st_["from"])}</span>')
+        elif steps[i - 1]["to"] != st_["from"]:
+            cells.append(f'<span class="gap">·</span><span class="pc">{ui.E(st_["from"])}</span>')
+        cells.append(f'<span class="{cls}" title="{ui.E(st_["account"])} · {ui.E(st_["outcome"])} · {first}">'
+                     f'{ui.E(st_["account"])} · {when(st_["time"])}<br><b>{"✕" if st_["outcome"] == "failed" else "→"}</b> {first}</span>'
+                     f'<span class="pc{" alerted" if st_.get("alerts_on_destination") else ""}">{ui.E(st_["to"])}</span>')
+    more = f'<span class="gap">and {len(steps) - 24} more steps</span>' if len(steps) > 24 else ""
+    return ('<style>.pchain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px}'
+            '.pchain .pc{border:1px solid var(--line,#c9ced6);border-radius:6px;padding:6px 10px;font-weight:600;font-family:var(--mono,monospace)}'
+            '.pchain .pc.alerted{border-color:#c2410c;box-shadow:inset 0 -3px 0 #c2410c}'
+            '.pchain .hop{font-size:.78rem;line-height:1.15;text-align:center;opacity:.85;padding:0 4px}'
+            '.pchain .hop.new b{color:#c2410c}.pchain .hop.bad{opacity:.6}.pchain .hop.bad b{color:#64748b}'
+            '.pchain .gap{opacity:.5;padding:0 4px}</style><div class="pchain">' + "".join(cells) + more + '</div>')
+
+
+def _path_view(p: dict):
+    steps = p.get("steps") or []
+    if not steps:
+        ui.note("No sign-ins from one computer to another while this incident was active, so there is no path to draw. Its "
+                "alerts are in the candidate sequence.")
+    else:
+        st.markdown(_chain_html(p.get("computers") or [], steps), unsafe_allow_html=True)
+        ui.table(frame(steps, {"Step": lambda s: s["step"], "Time": lambda s: when(s["time"], True), "Account": lambda s: s["account"],
+                               "From": lambda s: s["from"], "To": lambda s: s["to"], "Outcome": lambda s: s["outcome"],
+                               "First time": lambda s: "yes" if s["first_time"] else "no", "Sign-ins": lambda s: s["count"],
+                               "Alerts on the destination": lambda s: ", ".join(s.get("alerts_on_destination") or []) or "–"}),
+                 height=fit(len(steps), rows_cap(8)), row_height=row_h())
+        ui.note(f"{p.get('new_successful_hops', 0)} of {len(steps)} steps reached a computer this account had never signed in to from "
+                f"there before. A computer with an orange edge had alerts of this incident. {ui.E(p.get('note', ''))}")
+    c = p.get("campaign")
+    if c:
+        others = [i for i in c["incident_ids"] if i != p.get("incident_id")]
+        ui.label(f"Joined attack path {c['campaign_id']}")
+        st.markdown(f'<div class="fnote">This incident meets {len(others)} other incident(s) at a computer: '
+                    f'{ui.E(", ".join(others))}. Accounts: {ui.E(", ".join(c.get("accounts") or []))}.</div>', unsafe_allow_html=True)
+        ui.table(frame(c.get("joins") or [], {"Incidents": lambda j: f"{j['a']} and {j['b']}", "Computer": lambda j: j["computer"],
+                                              "Why they are joined": lambda j: j["why"]}))
+        if "paths" in pages and st.button("Open the joined path", key=f"topath_{p.get('incident_id')}"):
+            st.session_state["live_path"] = c["campaign_id"]
+            st.switch_page(pages["paths"])
+
+
+def paths_page():
+    if not gate("incidents:read", "Live attack paths", "Incidents that meet at a computer: one account reached it for the first time "
+                "and another left it for the first time soon after. Candidates for an analyst, never confirmed attacks."):
+        return
+    origin = st.radio("Origin", ["live", "historical", "all"], horizontal=True, key="paths_origin",
+                      format_func={"live": "Live network", "historical": "LANL replay", "all": "Everything"}.get)
+    prov = {"live": None, "historical": "replay-lanl", "all": None}[origin]
+    rows, meta = api("GET", "/paths", params={"page_size": 200, **({"provenance": prov} if prov else {})})
+    if origin == "live":
+        rows = [r for r in rows if r["provenance"].startswith("live")]
+    if not rows:
+        ui.note("No joined attack paths yet. They appear when two incidents meet at a computer. Each incident's own path (its "
+                "sign-ins from computer to computer) is on the incident's Attack path tab.")
+        return
+    ui.table(frame(rows, {"Path": lambda r: r["campaign_id"], "Incidents": lambda r: r["incident_count"],
+                          "Accounts": lambda r: ", ".join(r.get("accounts") or [])[:80], "Computers": lambda r: len(r.get("computers") or []),
+                          "Joins": lambda r: r["join_count"], "Activity": lambda r: f"{when(r['first_seen'], True)} to {when(r['last_seen'], True)}",
+                          "Origin": lambda r: PROV.get(r["provenance"], r["provenance"])}))
+    ids = [r["campaign_id"] for r in rows]
+    pre = st.session_state.get("live_path")
+    pick = st.selectbox("Open a path", ids, index=ids.index(pre) if pre in ids else 0)
+    c, _ = api("GET", f"/paths/{pick}")
+    st.markdown(f'<div class="lcard"><span class="meta">{ui.E(c["campaign_id"])} · {len(c["incidents"])} incidents · '
+                f'{ui.E(PROV.get(c["provenance"], c["provenance"]))}</span><h3>Attack path through '
+                f'{ui.E(", ".join(sorted({j["computer"] for j in c.get("joins") or []})) or "–")}</h3>'
+                f'<p>{ui.E(c.get("note", ""))}</p></div>', unsafe_allow_html=True)
+    for inc in c["incidents"]:
+        ui.label(f"{inc['incident_id']} · {', '.join(inc['accounts']) or '–'} · {inc['severity']} · {STATUS.get(inc['status'], inc['status'])}")
+        if inc["steps"]:
+            st.markdown(_chain_html([], inc["steps"]), unsafe_allow_html=True)
+        else:
+            ui.note("No sign-ins between computers in this incident; it joined the path through its computer.")
+        if st.button(f"Open {inc['incident_id']}", key=f"pinc_{pick}_{inc['incident_id']}"):
+            st.session_state["live_incident"] = inc["incident_id"]
+            st.switch_page(pages["incidents"])
+    ui.label("Why these incidents are joined")
+    ui.table(frame(c.get("joins") or [], {"Incidents": lambda j: f"{j['a']} and {j['b']}", "Computer": lambda j: j["computer"],
+                                          "Why": lambda j: j["why"]}))
+
+
 def _incident(incident_id: str):
     b, _ = api("GET", f"/incidents/{incident_id}")
     inc = b["incident"]
@@ -1063,9 +1179,13 @@ def _incident(incident_id: str):
     if b.get("shared_host_accounts"):
         st.warning("Several accounts used this computer (" + ", ".join(b["shared_host_accounts"]) + "). The evidence is host-level: "
                    "it does not show which person did what.")
-    t1, tg, tw, t2, t3, t4 = st.tabs(["Candidate sequence", f"Relationships ({len((b.get('graph') or {}).get('edges') or [])})",
+    path = b.get("path") or {}
+    t1, tp, tg, tw, t2, t3, t4 = st.tabs(["Candidate sequence", f"Attack path ({len(path.get('steps') or [])})",
+                                          f"Relationships ({len((b.get('graph') or {}).get('edges') or [])})",
                                       f"Why together ({len(inc.get('links') or [])})", f"Timeline ({len(b['timeline'])})",
                                       f"Alerts ({len(b['alerts'])})", f"History ({len(b['actions'])})"])
+    with tp:
+        _path_view(path)
     with tg:
         _graph_view(b.get("graph"))
     with tw:
@@ -1406,6 +1526,7 @@ def rules_page():
     if not gate("rules:read", "Detection rules", "The rules the detection worker applies to every live event. Changes take effect "
                 "within 10 seconds; each alert keeps the version of the rule that raised it."):
         return
+    _model_card()
     rows, _ = api("GET", "/rules")
     ui.table(frame(rows, {"Rule": lambda r: r["rule_id"], "What it looks for": lambda r: r["title"], "Severity": lambda r: sev_text(r["severity"]),
                           "On": lambda r: "yes" if r["enabled"] else "no", "Version": lambda r: r.get("version", 1),
@@ -1449,6 +1570,47 @@ def rules_page():
             st.info("Nothing changed.")
         elif act("PATCH", f"/rules/{pick}", f"{pick} saved.", json=body):
             st.rerun()
+
+
+def _model_card():
+    """The behaviour model: how it was trained, what it scores, and the most unusual hours it has seen."""
+    try:
+        m, _ = api("GET", "/model")
+    except L.Refused:
+        return
+    ui.label("Behaviour model (AI)")
+    if not m.get("available"):
+        st.warning("The behaviour model is not available: " + (m.get("error") or "scikit-learn or app_data/features.parquet is missing")
+                   + ". The rules still run.")
+        return
+    md, rule = m["model"], m.get("rule") or {}
+    p = rule.get("params") or {}
+    envs = m.get("environments") or {}
+    st.markdown(f'<div class="lcard"><span class="meta">{ui.E(md.get("version", ""))} · {ui.E(md.get("kind", ""))} · rule AI-BEHAVIOUR '
+                f'{"on" if rule.get("enabled") else "off"}</span><h3>Scores every hour of each person\'s activity on '
+                f'{len(m["features"])} behaviour features</h3><p>Trained on {ui.E(md.get("trained_on", ""))} '
+                f'({md.get("rows", 0):,} hours). Medium alert when an hour is rarer than 1 in {p.get("rarer_than", "–"):,} normal hours, '
+                f'high from 1 in {p.get("high_rarer_than", "–"):,}. Learning from this environment: '
+                f'<b>{"on" if m.get("learn_locally") else "off"}</b> (Settings).</p><div class="lgrid">'
+                + "".join(f'<div><span>{ui.E({"live": "Live network", "historical": "LANL replay", "test": "Tests"}.get(k, k))}</span>'
+                          f'{v["scored_hours"]:,} hours scored · {v["accounts"]} accounts · {v["active_hours"]:,} active hours</div>'
+                          for k, v in envs.items())
+                + f'<div><span>Waiting to be scored</span>{m.get("pending_hours", 0):,} hours</div></div></div>', unsafe_allow_html=True)
+    with st.expander("The most unusual hours the model has scored"):
+        env = st.radio("Origin", ["live", "historical"], horizontal=True, key="model_env",
+                       format_func={"live": "Live network", "historical": "LANL replay"}.get)
+        try:
+            top, _ = api("GET", "/model/scores", params={"environment": env, "limit": 25})
+        except L.Refused as e:
+            st.error(str(e))
+            top = []
+        if top:
+            ui.table(frame(top, {"Account": lambda r: r["account"], "Hour": lambda r: when(r["hour_start"], True),
+                                 "Score": lambda r: r["score"], "Events": lambda r: r["events"],
+                                 "Furthest from normal": lambda r: "; ".join(t["words"] for t in r.get("top") or []) or "–",
+                                 "History ready": lambda r: "yes" if r.get("warm") else "warming up"}))
+        else:
+            ui.note("Nothing scored yet for this origin.")
 
 
 # ------------------------------------------------------------------ users
@@ -1681,6 +1843,17 @@ def settings_page():
                 if run else "not run yet (the worker runs it once an hour)") +
                 f'. The evidence archive holds {s.get("evidence_archived", 0):,} events and is never cleaned up automatically.</div>'
                 '<div style="height:10px"></div>', unsafe_allow_html=True)       # room above the box's bottom edge
+        with st.container(border=True):
+            on = bool(s.get("behaviour_learn_locally"))
+            if can("settings:manage"):
+                want = st.toggle("Let the behaviour model learn from this network", value=on,
+                                 help="Off: the model uses only what it learned from LANL. On: once this network has 500 scored hours "
+                                      "older than a day, a second model is trained on them every day and used here instead. The "
+                                      "activity it learns from stays on this computer.")
+                if want != on and act("PATCH", "/settings", "Saved.", json={"behaviour_learn_locally": want}):
+                    st.rerun()
+            else:
+                st.markdown(f"The behaviour model learns from this network: **{'yes' if on else 'no'}** (an administrator sets this).")
         ui.note("Detection rules have their own page, and so do users and sources.")
 
 

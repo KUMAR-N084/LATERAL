@@ -48,6 +48,11 @@ Command: `python -m pytest -q -rs tests/`
 | 10 Dec, 21:11 | Full suite on the laptop from the new folder `D:\Downloads\Final_project\LATERAL`, after the evening's interface changes | 326 passed, 10 skipped, 0 failed in 3 min 58 s (the same 10 as before). A first run at 21:04 was stopped with Ctrl+C after 64 tests; nothing failed in it. |
 | 11 Dec, 19:50 | Full suite on the laptop from `D:\Downloads\Final_project\LATERAL`, after the close button, dashboard tour and spacing changes of 10 Dec night | 332 passed, 10 skipped, 0 failed in 5 min 32 s (the same 10 as before: 8 real-MongoDB, 2 Linux-only). One warning from FastAPI's test client about a deprecated `httpx` use; not from this project's code. |
 | 11 Dec, 20:00 | Full suite in the build environment (Python 3.13), from the copy pushed to GitHub | 334 passed, 8 skipped, 0 failed in 3 min 3 s |
+| 13 Dec, 16:42 | Fair test of the live part on LANL (`run_replay_test.bat`) on the laptop | Finished in 307 minutes with 3 workers, 772,842 events. Results in `results/live_replay_report.md` (see `RESEARCH_LIMITATIONS.md`). |
+| 14 Dec | Full suite in the build environment after the behaviour model and attack paths (362 tests) | 352 passed, 8 skipped, 2 failed: the collector outbox test (its sample event, dated 7 Dec, was now more than 7 days old and rightly refused) and the per-source rate-limit test (only after the replay test, which left the limit off). Both were faults in the tests; fixed on 15 Dec. |
+| 15 Dec, 08:10 | Full suite in the build environment (Python 3.13) after the two fixes and the grade-only mode (363 tests) | 355 passed, 8 skipped (real MongoDB), 0 failed in 4 min 35 s |
+| 15 Dec, 08:25 | Real-MongoDB tests on the laptop (`run_integration_tests.bat`, Python 3.14.5) | 8 passed, 0 failed |
+| 15 Dec, 08:25 | `run_replay_test.bat --grade-only` on the 13 Dec replay | Every graded figure the same as the full run |
 | 10 Dec, 10:45 | Both editions rebuilt and tested from a fresh unzip (build environment, Python 3.13) | Credential scan clean; Operational 325 passed, 8 skipped; Academic 82 passed |
 | 9 Dec, 07:48 | Restore of the backup taken before the runs (`restore.bat`) | Worked: a safety copy was written first, then the database went back to 9,681 events with no test events and no test source; the accounts and INC-0010 (confirmed, critical) were intact after `start.bat`. |
 
@@ -101,21 +106,21 @@ console test now expects "Needs attention". Build environment (Python 3.13): **3
 the test system: dashboard, alert centre, incidents, sources, sign-in, research overview and evaluation at 1440 px, and
 the dashboard at 1024 px and 390 px. Laptop (from `Final_project`, 21:11): **326 passed, 10 skipped**.
 
-## What the tests cover (342 on 11 Dec)
+## What the tests cover (363 on 15 Dec)
 
 | Group | Files | Tests |
 |---|---|---|
 | Research (LANL pipeline, reconstruction, console research pages, uploads) | `test_step2.py` to `test_step9.py`, `test_attack_map.py`, `test_incident_card.py`, `test_ceiling.py`, `test_live_queue.py`, `test_readers.py`, `test_regressions_dec6.py`, `test_uploads.py` | 82 |
 | Live: event intake and delivery | `test_ops_api.py` 11, `test_ops_sender.py` 9, `test_ops_collector.py` 5, `test_ops_collector_checkpoint.py` 17, `test_ops_control.py` 8 | 50 |
-| Live: detection | `test_ops_detection.py` 19, `test_ops_rules_config.py` 25, `test_ops_dns.py` 8, `test_ops_network.py` 10, `test_ops_process.py` 8, `test_ops_late_events.py` 6, `test_ops_replay.py` 6 | 82 |
+| Live: detection | `test_ops_detection.py` 19, `test_ops_rules_config.py` 25, `test_ops_dns.py` 8, `test_ops_network.py` 10, `test_ops_process.py` 8, `test_ops_late_events.py` 6, `test_ops_replay.py` 6, `test_ops_behaviour.py` 9, `test_ops_replay_test.py` 3 | 94 |
 | Live: incidents and investigation | `test_ops_identity.py` 10, `test_ops_incident_lifecycle.py` 5, `test_ops_severity_budget.py` 8, `test_ops_graph.py` 7, `test_ops_retention.py` 6 | 36 |
 | Live: security | `test_ops_security_p2.py` 19, `test_ops_portal.py` 15 | 34 |
-| Live: console | `test_ops_console.py` 8, `test_ops_console_p3.py` 9, `test_ops_console_dec9.py` 6, `test_ops_console_dec10.py` 9 | 32 |
-| Live: tools | `test_ops_tools.py` (the measuring script runs; its numbers are not reported) | 1 |
+| Live: console | `test_ops_console.py` 8, `test_ops_console_p3.py` 9, `test_ops_console_dec9.py` 6, `test_ops_console_dec10.py` 9, `test_ops_console_dec13.py` 5 | 37 |
+| Live: tools | `test_ops_tools.py` (the measuring script runs; its numbers are not reported) 1, `test_ops_paths.py` (attack paths) 4 | 5 |
 | Packages | `test_release.py` (both editions: file lists, credential scan, no laptop files) | 17 |
 | Real MongoDB | `tests/integration/test_real_mongo.py` | 8 (skipped here) |
 
-Counted with `pytest --collect-only` on 11 Dec (the table of 10 Dec had fallen behind the files).
+Counted with `pytest --collect-only` on 15 Dec.
 
 The live tests run the real code in one process: the intranet (Flask test client), the API (FastAPI test client), the
 detection worker, and the console (Streamlit's AppTest). The research tests use small synthetic data.

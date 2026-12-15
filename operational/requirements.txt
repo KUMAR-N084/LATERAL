@@ -10,4 +10,8 @@ flask>=3.0
 waitress>=3.0
 reportlab>=4.0
 psutil>=5.9                        # CPU and memory on the health page (requirement 25)
+scikit-learn>=1.5                  # the behaviour model (13 Dec 2026)
+numpy>=1.24
+pandas>=2.0                        # reads app_data/features.parquet to train the model
+pyarrow>=14.0.1
 pywin32>=306 ; sys_platform == "win32"

@@ -1,5 +1,27 @@
 # Changelog
 
+## 15 Dec 2026: two test faults fixed, grade-only replay
+
+- `tests/test_ops_collector.py`: the outbox test's sample events are now dated "now"; their fixed date (7 Dec) had
+  become more than 7 days old, which LATERAL rightly refuses.
+- `operational/scripts/replay_test.py`: the per-source rate limit, switched off while the replay is stored, is switched
+  back on afterwards (it stayed off for later tests in the same session). New `--grade-only`: grades a finished replay
+  again without storing or checking anything; a full run now records its sample (users, days, options) in the replay
+  database. Run time corrected to several hours (the 13 Dec run took 307 minutes with 3 workers).
+- One new test (363 in all): build environment 355 passed, 8 skipped; real MongoDB on the laptop 8 passed.
+- `results/live_replay_report.md` and `live_replay_metrics.json`: the replay of 13 Dec, graded again on 15 Dec.
+- Documents brought up to date with the live behaviour model (README, ARCHITECTURE, RESEARCH_LIMITATIONS, TEST_REPORT,
+  DEVELOPMENT_PROGRESS).
+
+## 13 Dec 2026: behaviour model and attack paths in the live part
+
+- New `operational/lateral_ops/behaviour.py` and rule AI-BEHAVIOUR: an Isolation Forest scores each person's hour on 27
+  features, trained on LANL days 0 to 7 without labels; alerts name the features furthest from normal.
+- New `operational/lateral_ops/paths.py`: attack paths per incident and joined across incidents (the research rule).
+- Console: model card, model view in each model alert, Attack path tab, Live attack paths page, local-learning setting
+  (off by default). API: `/incidents/{id}/path`, `/paths`, `/paths/{id}`, `/model`, `/model/scores`.
+- New `operational/scripts/replay_test.py` and `run_replay_test.bat`: the live part tested on LANL. 20 new tests.
+
 ## 11 Dec 2026: test count confirmed
 
 - Full suite on the laptop after the 10 Dec night changes: **332 passed, 10 skipped, 0 failed** (342 tests). Build

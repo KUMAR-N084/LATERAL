@@ -24,7 +24,7 @@ still has to be run on Pavan's Windows laptop. Nothing below is marked done on t
 | 7 | Evidence and retention | done here | `worker.purge_old`, `evidence_archive` | `test_ops_retention.py` (6) | real MongoDB run |
 | 8 | Decided incidents | done here | `cases.py`, `api_cases.py` | `test_ops_incident_lifecycle.py` (5) | none |
 | 9 | Cross-source correlation | done here | `identity.py`, `api_identities.py` | `test_ops_identity.py` (10) | laptop run |
-| 10 | Live AI detection | set aside by decision | - | - | documented in `RESEARCH_LIMITATIONS.md` |
+| 10 | Live AI detection | done 13 Dec | `behaviour.py`, rule AI-BEHAVIOUR; attack paths in `paths.py` | `test_ops_behaviour.py` (9), `test_ops_paths.py` (4) | tested on a LANL replay (`results/live_replay_report.md`); not on labelled data from a real network |
 | 11 | DNS anomalies | done here | `rules.py` (4 DNS rules) | `test_ops_dns.py` (8) | laptop with Sysmon |
 | 12 | Network connection anomalies | done here | `rules.py` (5 NET rules) | `test_ops_network.py` (10) | laptop with Sysmon |
 | 13 | Process anomalies | done here | `rules.py` (`_process`, exclusions), `api_cases.list_rules` | `test_ops_process.py` (8) | laptop with Sysmon or 4688 |
@@ -47,7 +47,7 @@ still has to be run on Pavan's Windows laptop. Nothing below is marked done on t
 | 30 | Employee portal | done here | sessions page, sign-out everywhere, admin sign-out | `test_ops_portal.py`, `test_ops_security_p2.py` | laptop phone run |
 | 31 | Three modes | done here | `scripts/replay_lanl.py`, "Score replay" page name | `test_ops_replay.py` (6) | a full replay on the laptop |
 | 32 | Local network deployment | verified on 7 Dec (phone test) | `LAN_GUIDE.md` | - | repeat with the new build |
-| 33 | Automated testing | 342 tests; laptop (Windows, 3.14.5) 332 passed, 10 skipped on 11 Dec, from `Final_project`; build environment (3.13) 334 passed, 8 skipped | all tests | `TEST_REPORT.md` | none |
+| 33 | Automated testing | 363 tests; build environment (3.13) 355 passed, 8 skipped on 15 Dec; the 8 real-MongoDB tests passed on the laptop on 15 Dec; last full laptop run 11 Dec (342 tests then) | all tests | `TEST_REPORT.md` | a full laptop run of the 363 |
 | 34 | Real MongoDB tests | 8 passed on the laptop, 8 Dec | `tests/integration/test_real_mongo.py`, `run_integration_tests.bat` | 8 | none |
 | 35 | End-to-end scenarios | steps 1-8, 12, 13 run on the laptop 9 Dec | `LIVE_DEMO_GUIDE.md` | - | steps 9, 10, 14 |
 | 36 | Performance | measuring script written; not measured | `scripts/measure_performance.py` | `test_ops_tools.py` (smoke test only) | laptop |
@@ -554,7 +554,7 @@ rewritten for the finished project, in the same layout, after the remaining item
 | R13 | The collector parses Windows event XML with the standard library (bandit B314) | security | Low: the XML is produced by Windows from local logs, without a DTD; Python's parser does not resolve external entities |
 | R14 | Incidents opened before the 8 Dec severity change (INC-0006, INC-0008) keep their old "critical" and titles | data | Left as recorded history; new incidents use the new rules |
 | R15 | Research results: the one-line rule beats the forest; the main sample used the red team file | research | Not a defect: reported as negative results in `RESEARCH_LIMITATIONS.md` and the console |
-| R16 | No live AI model | scope | Set aside by decision (item 10), stated everywhere |
+| R16 | No live AI model | scope | Closed on 13 Dec: behaviour model added (item 10); tested on a LANL replay, not on labelled data from a real network |
 | R17 | The two release zips and `lateral_v1_new` were older than `lateral_v1` | packaging | Fixed 9 Dec: both editions rebuilt in `releases\` (credential scan clean; from a fresh unzip, Operational 319 passed and 8 skipped, Academic 82 passed); `lateral_v1_new` brought in line |
 | R18 | On a narrow window the dashboard's five figures ran into each other | UI | Fixed |
 | R20 | A program alert filed under the computer (PROC-NEW-PARENT, cmd.exe started by runas.exe) went to the computer's incident, while the sign-in alerts of the same minutes went to the person's: one activity in two incidents | correlation | Not fixed before 13 Dec (a correlation change); the person's incident and the computer's incident each name the other's computer and account, and an analyst sees both |
@@ -774,4 +774,14 @@ Applied on the laptop on 8 Dec at 23:23 (hash checked, 227 files copied, `.venv`
 real-MongoDB tests (8 passed) and the full suite (309 passed, 10 skipped) then passed there on Python 3.14.5. On 9 Dec:
 `.env` already had `LATERAL_PORTAL_LOGIN_MAX_FAILS=5`; the checklist, `measure_performance.py` and the collector with
 Sysmon were run (see the 9 Dec entries above).
+
+## 13 to 15 Dec 2026: the live part made to match the whole title
+
+- 13 Dec: behaviour model (`behaviour.py`, rule AI-BEHAVIOUR) and attack paths (`paths.py`) in the live part; model card,
+  model alerts with their features, an Attack path tab and a Live attack paths page in the console; new API routes
+  `/incidents/{id}/path`, `/paths`, `/paths/{id}`, `/model`, `/model/scores`. The fair test of the live part on LANL
+  (`replay_test.py`) ran on the laptop in 307 minutes with 3 workers. 20 new tests.
+- 15 Dec: two tests that failed were faults in the tests (a sample event dated 7 Dec, refused once older than 7 days;
+  the replay test left the per-source rate limit off for later tests in the same session). `replay_test.py --grade-only`
+  grades a finished run again; a full run now records its sample. One new test: 363 in all.
 

@@ -154,10 +154,12 @@ def test_events_wait_in_the_outbox_when_lateral_is_down_and_nothing_is_read_twic
     up = {"now": False}
     real = em.send
     em.send = lambda b: real(b) if up["now"] else (_ for _ in ()).throw(ConnectionError("down"))
-    reader = FakeReader({SECURITY: [logon(1)], SYSMON: [xml(1, 1, {"User": "L\\pavan", "Image": "a.exe"}, channel=SYSMON)]})
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.0000000Z")       # recent: LATERAL refuses events over 7 days old
+    recent = lambda x: x.replace("2026-12-07T12:34:56.1234567Z", now)
+    reader = FakeReader({SECURITY: [recent(logon(1))], SYSMON: [recent(xml(1, 1, {"User": "L\\pavan", "Image": "a.exe"}, channel=SYSMON))]})
     c = Collector(em, tmp_path / "cp.json", reader)
     c.poll_once()
-    reader.logs[SECURITY].append(logon(2))
+    reader.logs[SECURITY].append(recent(logon(2)))
     c.poll_once()
     assert em.status()["pending"] == 1 and checkpoint(tmp_path)[SECURITY]["record"] == 2
     assert (SECURITY, (4624, 4625)) in reader.asked and c.status["Process starts"] == "from Sysmon"

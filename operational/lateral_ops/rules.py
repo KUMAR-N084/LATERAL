@@ -123,6 +123,8 @@ DEFAULT_RULES = [
          action="Ask who was administering the other computer at that time; check the program and the account in the reason."),
 ]
 
+from .behaviour import HELP as _AI_HELP, LIMITS as _AI_LIMITS, RULE as _AI_RULE  # noqa: E402  (the behaviour model's rule, 13 Dec 2026)
+DEFAULT_RULES.append(_AI_RULE)
 
 # What each setting may be (7 Dec 2026, requirement 6). Numbers: inclusive range. Lists: how many entries.
 # The relationships between settings are checked in check_params. A change that breaks any of these is refused whole.
@@ -147,6 +149,7 @@ LIMITS = {
     "NET-NEW-DESTS": {"window_minutes": (1, 120), "threshold": (5, 10000), "history_days": (1, 90), "min_history": (50, 1000000)},
     "NET-NEW-PROCESS": {"min_history": (50, 1000000)},
     "NET-ADMIN-PORT": {"ports": (1, 30), "min_history": (10, 1000000)},
+    "AI-BEHAVIOUR": _AI_LIMITS,
 }
 HELP = {
     "threshold": "How many in the window raise the alert.",
@@ -169,6 +172,7 @@ HELP = {
     "document_apps": "Programs that open documents or web pages, one per line; a program they start is raised a level.",
     "min_runs": "Earlier runs of the program on this computer needed before its parent is compared.",
     "ports": "Destination port numbers, one per line (445 file sharing, 3389 remote desktop, 5985 remote PowerShell).",
+    **_AI_HELP,
 }
 
 
@@ -212,6 +216,8 @@ def check_params(rule_id: str, params: dict, retention_days: int) -> list[str]:
             errs.append("start hour and end hour must differ")
         if p["utc_offset_minutes"] % 15:
             errs.append("utc offset minutes must be a multiple of 15 (real time zones are)")
+    if rule_id == "AI-BEHAVIOUR" and p["high_rarer_than"] <= p["rarer_than"]:
+        errs.append(f"high rarer than ({p['high_rarer_than']}) must be above rarer than ({p['rarer_than']})")
     if rule_id == "NET-ADMIN-PORT" and any(not x.isdigit() or not 1 <= int(x) <= 65535 for x in p["ports"]):
         errs.append("ports: each entry must be a port number from 1 to 65535")
     if "history_days" in p and p["history_days"] > retention_days:

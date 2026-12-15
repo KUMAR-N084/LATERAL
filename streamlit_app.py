@@ -1208,6 +1208,7 @@ if live:
                   "search": st.Page(live.search_page, title="Search", icon=":material/search:", url_path="live-search"),
                   "alerts": st.Page(live.alerts_page, title="Alert centre", icon=":material/notifications:", url_path="live-alerts"),
                   "incidents": st.Page(live.incidents_page, title="Live incidents", icon=":material/assignment_late:", url_path="live-incidents"),
+                  "paths": st.Page(live.paths_page, title="Live attack paths", icon=":material/route:", url_path="live-paths"),
                   "notes": st.Page(live.notifications_page, title="Notifications", icon=":material/inbox:", url_path="live-notifications"),
                   "events": st.Page(live.events_page, title="Event explorer", icon=":material/manage_search:", url_path="live-events"),
                   "sources": st.Page(live.sources_page, title="Devices and sources", icon=":material/devices:", url_path="live-sources"),
@@ -1234,7 +1235,7 @@ if live:
 NAV_GROUPS = []
 if live:
     lp = live.pages
-    NAV_GROUPS = [("OPERATIONS", [P_LIVE, lp["alerts"], lp["incidents"], lp["events"], lp["notes"], lp["search"]]),
+    NAV_GROUPS = [("OPERATIONS", [P_LIVE, lp["alerts"], lp["incidents"], lp["paths"], lp["events"], lp["notes"], lp["search"]]),
                   ("DETECTION", [lp["rules"], lp["sources"], lp["people"]]),
                   ("ADMINISTRATION", [lp["users"], lp["health"], lp["settings"]]),
                   ("HELP", [lp["start"]])]

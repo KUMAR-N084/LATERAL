@@ -26,7 +26,7 @@ def test_the_replay_is_chronological_labelled_and_keeps_lanl_spacing():
     ts = [datetime.fromisoformat(e["ts"]) for e in evs]
     assert ts == sorted(ts) and ts[0] >= ANCHOR and ts[-1] < ANCHOR + timedelta(hours=2)
     assert all(e["details"]["replay"] == "LANL Cyber1" for e in evs)
-    assert {e["details"]["label"] for e in evs} <= {"background", "red team"}
+    assert {e["details"]["label"] for e in evs} <= {"flagged hour", "red team"}
     red = [e for e in evs if e["details"]["label"] == "red team"]
     assert red and all(e["details"]["grain"] in ("single sign-in", "hour (exact time not shipped)") for e in red)
 

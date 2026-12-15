@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "finished": "2026-12-13 16:42:04.664355+00:00",
+    "graded_again": "2026-12-15 02:56:55.815398+00:00",
+    "db": "lateral_replaytest",
+    "last_day": "15",
+    "events": "772842",
+    "minutes": "307.0",
+    "workers": "3",
+    "seed": "2026",
+    "first_day": "6",
+    "host_telemetry": "True"
+  },
+  "sample": {
+    "red_team_users": 98,
+    "normal_users": 150,
+    "test_days": [
+      12,
+      15
+    ],
+    "attack_hours": 135,
+    "attacked_users": 64
+  },
+  "attack_hours_covered": {
+    "rules": 45,
+    "model": 30,
+    "either": 59,
+    "rules_pct": 33.3,
+    "model_pct": 22.2,
+    "either_pct": 43.7,
+    "model_only": 14
+  },
+  "attacked_users_covered": {
+    "rules": 29,
+    "model": 16,
+    "either": 34,
+    "either_pct": 53.1
+  },
+  "alerts_test_days": {
+    "rules": 1347,
+    "model": 206,
+    "covering_an_attack_hour": {
+      "rules": 51,
+      "model": 22
+    },
+    "precision_pct": {
+      "rules": 3.8,
+      "model": 10.7
+    },
+    "on_normal_users_per_user_day": {
+      "rules": 0.855,
+      "model": 0.093
+    }
+  },
+  "incidents_test_days": {
+    "total": 920,
+    "with_attack_hours": 30,
+    "normal_users_only": 95,
+    "normal_per_user_day": 0.158
+  },
+  "attack_paths": {
+    "red_team_signins_test_days": 268,
+    "found_as_path_steps": 159,
+    "found_pct": 59.3,
+    "steps_in_attack_incidents": 2099,
+    "steps_that_are_red_team": 144,
+    "red_team_share_of_steps_pct": 6.9,
+    "joined_paths": 14,
+    "joined_paths_with_two_or_more_attack_incidents": 3
+  }
+}

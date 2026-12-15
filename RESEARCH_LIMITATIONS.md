@@ -71,13 +71,15 @@ project package (they are downloaded from LANL). Their results are unchanged fro
 
 ## The live beta
 
-- **No live AI.** Requirement 10 (a live model) was set aside: the only real normal activity available is the author's
-  own laptop, which he does not want used as training data, and a model trained on scripted demo activity could be
-  shown but not honestly validated. Live detection is rule-based; requirement 37 (validating a live model) therefore does
-  not apply. The console and the documents say this.
-- **Not validated as a detector.** The live rules have been tested for correct behaviour with controlled and synthetic
-  events. There is no labelled live data, so there is no live detection rate or false-alarm rate. Thresholds are
-  starting values an administrator can change.
+- **Live behaviour model tested on LANL only.** Since 13 Dec 2026 the live part runs an Isolation Forest behaviour
+  model beside the 19 rules (requirement 10). It is trained on LANL training days, not on the monitored network: the
+  only real normal activity available is the author's own laptop, which he does not want used as training data, so
+  learning from the monitored network is a setting, off by default. On a replay of LANL days 6 to 15 (every red-team user and 150 other users; graded on days 12 to 15, `results/live_replay_report.md`) the rules found 33.3% of the 135 attack hours, the model 22.2% and either 43.7% (14 hours only by the model); per normal user and day the rules raised 0.855 alerts and the model 0.093.
+  Precision is low for both (3.8% of rule alerts and 10.7% of model alerts covered an attack hour). LANL is not a
+  Windows network and its times are hourly, so these figures do not carry over to a real network.
+- **Not validated on a real network.** The live rules and the model have been tested for correct behaviour with
+  controlled and synthetic events and on the LANL replay. There is no labelled data from a real network, so there is
+  no detection or false-alarm rate there. Thresholds are starting values an administrator can change.
 - **Small scale.** One laptop, one intranet, one Windows collector. Performance figures, when measured with
   `operational/scripts/measure_performance.py`, hold for that laptop and that load only.
 - **Coarse replay.** The historical replay sends one event per account, source and destination computer per hour (the

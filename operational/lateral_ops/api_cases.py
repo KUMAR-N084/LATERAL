@@ -164,7 +164,8 @@ def _incident_bundle(db, incident_id: str) -> dict:
         if len(accs) > 1:
             shared = accs
     from .graph import build_graph
-    return {"incident": clean(inc), "alerts": [clean(a, drop=("_id", "dedupe_key", "event_ids")) | {"event_count": len(a["event_ids"])}
+    from .paths import incident_path
+    return {"path": deep_clean(incident_path(db, inc)), "incident": clean(inc), "alerts": [clean(a, drop=("_id", "dedupe_key", "event_ids")) | {"event_count": len(a["event_ids"])}
                                                for a in alerts],
             "timeline": events, "sequence": seq, "actions": actions, "shared_host_accounts": shared,
             "graph": build_graph(db, inc, raw),
@@ -180,6 +181,54 @@ def get_incident(incident_id: str, db=Depends(db_dep), _=Depends(require("incide
 def get_incident_graph(incident_id: str, db=Depends(db_dep), _=Depends(require("incidents:read"))):
     """The incident's relationship graph: nodes, edges (direct or inferred, outcome, confidence, why) and notes."""
     return ok(_incident_bundle(db, incident_id)["graph"])
+
+
+@router.get("/incidents/{incident_id}/path", tags=["incidents"])
+def get_incident_path(incident_id: str, db=Depends(db_dep), _=Depends(require("incidents:read"))):
+    """The incident's attack path: its sign-ins from computer to computer in time order (first time or known, succeeded
+    or failed), the alerts on each computer, and the joined path it belongs to, if any. A candidate, not a confirmed attack."""
+    from .paths import incident_path
+    inc = db.incidents.find_one({"incident_id": incident_id})
+    if inc is None:
+        raise ApiError(404, "not_found", "No such incident.")
+    return ok(deep_clean(incident_path(db, inc)))
+
+
+@router.get("/paths", tags=["incidents"])
+def list_paths(provenance: str | None = Query(None, max_length=32), db=Depends(db_dep), _=Depends(require("incidents:read")),
+               page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=200)):
+    """Joined attack paths (campaigns), newest activity first: incidents that meet through a computer."""
+    q = {"provenance": provenance} if provenance else {}
+    total = db.campaigns.count_documents(q)
+    items = [deep_clean(c) | {"incident_count": len(c["incident_ids"]), "join_count": len(c.get("joins") or [])}
+             for c in db.campaigns.find(q, {"_id": 0}).sort("last_seen", -1).skip((page - 1) * page_size).limit(page_size)]
+    return ok(items, page=page, page_size=page_size, total=total)
+
+
+@router.get("/paths/{campaign_id}", tags=["incidents"])
+def get_path(campaign_id: str, db=Depends(db_dep), _=Depends(require("incidents:read"))):
+    from .paths import campaign_view
+    c = campaign_view(db, campaign_id)
+    if c is None:
+        raise ApiError(404, "not_found", "No such attack path.")
+    return ok(deep_clean(c))
+
+
+@router.get("/model", tags=["rules"])
+def get_model_status(db=Depends(db_dep), _=Depends(require("dashboard:read"))):
+    """The behaviour model: how it was trained, its features, its rule settings and what it has scored per environment."""
+    from . import behaviour
+    return ok(deep_clean(behaviour.status(db)))
+
+
+@router.get("/model/scores", tags=["rules"])
+def get_model_scores(account: str | None = Query(None, max_length=128), environment: str = Query("live", max_length=32),
+                     db=Depends(db_dep), _=Depends(require("alerts:read")), limit: int = Query(50, ge=1, le=500)):
+    """The highest-scoring hours (or one account's latest hours) with their top features."""
+    q = {"env": environment} | ({"account": account} if account else {})
+    sort = [("hour", -1)] if account else [("score", -1)]
+    rows = [deep_clean(r) for r in db.behaviour_scores.find(q, {"_id": 0}).sort(sort).limit(limit)]
+    return ok(rows)
 
 
 @router.patch("/incidents/{incident_id}", tags=["incidents"])
@@ -376,6 +425,18 @@ class SettingsPatch(BaseModel):
     notify_routine_per_hour: StrictInt | None = Field(default=None, ge=1, le=500)
     important_accounts: list[StrictStr] | None = Field(default=None, max_length=100)
     important_hosts: list[StrictStr] | None = Field(default=None, max_length=100)
+    behaviour_learn_locally: StrictBool | None = None        # the behaviour model learns from this environment's own hours
+
+
+def deep_clean(v):
+    """Dates anywhere inside, as the API writes them elsewhere (ISO, UTC, ending in Z)."""
+    if isinstance(v, dict):
+        return {k: deep_clean(x) for k, x in v.items() if k != "_id"}
+    if isinstance(v, (list, tuple)):
+        return [deep_clean(x) for x in v]
+    if hasattr(v, "isoformat"):
+        return v.isoformat() + "Z"
+    return v
 
 
 @router.get("/settings", tags=["settings"])
@@ -386,6 +447,7 @@ def get_settings(db=Depends(db_dep), _=Depends(require("dashboard:read"))):
     return ok({"notify_min_severity": notify_min(db), "retention_days": config.RETENTION_DAYS,
                "notify_routine_per_hour": routine_per_hour(db), "important_accounts": _setting_list(db, "important_accounts"),
                "important_hosts": _setting_list(db, "important_hosts"),
+               "behaviour_learn_locally": bool((db.system_settings.find_one({"key": "behaviour_learn_locally"}) or {}).get("value")),
                "session_hours": config.SESSION_HOURS, "login_max_fails": config.LOGIN_MAX_FAILS,
                "portal_login_max_fails": config.PORTAL_LOGIN_MAX_FAILS, "lock_minutes": config.LOGIN_LOCK_MINUTES,
                "retention_last_run": clean(last) if last else None, "evidence_archived": db.evidence_archive.estimated_document_count()})

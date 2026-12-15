@@ -14,7 +14,7 @@ def test_the_dashboard_says_stale_when_the_worker_is_not_running(stack):
     t = text(at)
     assert not at.exception, at.exception
     assert "STALE" in t and "The detection worker is not running" in t
-    assert "Detection: rule-based. Live AI detection is not in use" in t
+    assert "Detection: 19 rules and the behaviour model" in t
 
 
 def test_the_dashboard_says_live_when_the_worker_reports(stack):
